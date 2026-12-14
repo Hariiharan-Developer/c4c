@@ -42,47 +42,49 @@ export function buildBookingWhatsAppMessage(values: BookingFormValues): string {
   const isSubscription = values.planType !== "one-time";
 
   const lines = [
-    `Hello ${siteConfig.displayName} Team! I'd like to book a doorstep wash:`,
-    "",
-    `*Plan:* ${plan?.name ?? values.planType}`,
-    `*Vehicles:* ${selectedVehiclesLabel}`,
+    `*${siteConfig.displayName} – Doorstep Wash Enquiry*`,
+    "─────────────────────────",
+    "*Booking Details*",
+    `• *Plan:* ${plan?.name ?? values.planType}`,
+    `• *Vehicles:* ${selectedVehiclesLabel}`,
   ];
 
   if (isSubscription && plan) {
-    lines.push(`*Subscription Coverage:* ${plan.highlight} (${plan.frequency})`);
+    lines.push(`• *Coverage:* ${plan.highlight} (${plan.frequency})`);
   } else {
-    lines.push(`*Wash Package:* ${service?.name ?? values.serviceId}`);
+    lines.push(`• *Package:* ${service?.name ?? values.serviceId}`);
     if (values.preferredDate) {
-      lines.push(`*Preferred Date:* ${values.preferredDate}`);
+      lines.push(`• *Date:* ${values.preferredDate}`);
     }
     if (values.preferredTime) {
-      lines.push(`*Preferred Time:* ${values.preferredTime}`);
+      lines.push(`• *Time:* ${values.preferredTime}`);
     }
   }
 
   lines.push(
-    `*Bike Wash Add-on:* ${
+    `• *Bike Add-on:* ${
       values.addBikeWash
         ? `Yes (${Math.max(1, values.bikeCount)} bike${
             values.bikeCount > 1 ? "s" : ""
           } — ${estimate.bikeLabel})`
         : "No"
     }`,
-    `*Service Area:* ${area ? `${area.name} (${area.pincode}), ${siteConfig.address.city}` : values.areaId}`,
-    `*Customer Name:* ${values.customerName}`,
-    `*Customer Phone:* ${values.phone}`,
-    `*Water Available at Location:* ${values.waterAvailable ? "Yes, confirmed" : "No"}`,
-    `*Power Available at Location:* ${values.powerAvailable ? "Yes, confirmed" : "No"}`,
-    `*Estimated Price:* ${estimate.displayPrice} (${estimate.washesLabel})`
+    "",
+    "*Customer & Location*",
+    `• *Name:* ${values.customerName}`,
+    `• *Phone:* ${values.phone}`,
+    `• *Area:* ${area ? `${area.name} (${area.pincode}), ${siteConfig.address.city}` : values.areaId}`,
+    `• *Water:* ${values.waterAvailable ? "Yes, confirmed" : "Not confirmed"}`,
+    `• *Power:* ${values.powerAvailable ? "Yes, confirmed" : "Not confirmed"}`
   );
 
   if (values.notes && values.notes.trim().length > 0) {
-    lines.push(`*Notes:* ${values.notes.trim()}`);
+    lines.push(`• *Notes:* ${values.notes.trim()}`);
   }
 
   lines.push(
-    "",
-    `_${siteConfig.displayName} · ${siteConfig.address.street} · ${siteConfig.phoneDisplay}_`
+    "─────────────────────────",
+    `*Estimated Price:* ${estimate.displayPrice} (${estimate.washesLabel})`
   );
 
   return lines.join("\n");

@@ -5,10 +5,10 @@ import Image from "next/image";
 import { MessageCircle, PhoneCall, X } from "lucide-react";
 import { assetImages, navData, siteConfig } from "@/assets";
 import { Button } from "@/components/ui/Button";
+import { WhatsAppEnquiryButton } from "@/components/ui/WhatsAppEnquiryButton";
 import { ANALYTICS_EVENTS } from "@/constants";
 import { buildTelLink } from "@/lib/phone";
 import { trackEvent } from "@/lib/utils";
-import { buildGenericWhatsAppLink } from "@/lib/whatsapp";
 
 interface MobileMenuProps {
   open: boolean;
@@ -88,21 +88,15 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         </div>
 
         <div className="space-y-3 border-t border-white/10 pt-5">
-          <Button
-            href={buildGenericWhatsAppLink("Mobile Menu")}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="whatsapp"
+          <WhatsAppEnquiryButton
+            contextLabel="Mobile Menu"
             size="md"
             className="w-full"
-            onClick={() => {
-              trackEvent(ANALYTICS_EVENTS.WHATSAPP_CLICK, { source: "mobile_menu" });
-              onClose();
-            }}
+            onAfterClick={onClose}
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             Book Now on WhatsApp
-          </Button>
+          </WhatsAppEnquiryButton>
           <Button
             href={buildTelLink()}
             variant="primary"

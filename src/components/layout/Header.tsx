@@ -6,10 +6,10 @@ import { Menu, MessageCircle, PhoneCall } from "lucide-react";
 import { assetImages, navData, siteConfig } from "@/assets";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { WhatsAppEnquiryButton } from "@/components/ui/WhatsAppEnquiryButton";
 import { ANALYTICS_EVENTS } from "@/constants";
 import { buildTelLink } from "@/lib/phone";
 import { trackEvent } from "@/lib/utils";
-import { buildGenericWhatsAppLink } from "@/lib/whatsapp";
 import { MobileMenu } from "./MobileMenu";
 
 export function Header() {
@@ -67,19 +67,10 @@ export function Header() {
                 <span>Call</span>
               </Button>
 
-              <Button
-                href={buildGenericWhatsAppLink("Header Book Now")}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="whatsapp"
-                size="sm"
-                onClick={() =>
-                  trackEvent(ANALYTICS_EVENTS.WHATSAPP_CLICK, { source: "header" })
-                }
-              >
+              <WhatsAppEnquiryButton contextLabel="Header Book Now" size="sm">
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Book Now</span>
-              </Button>
+              </WhatsAppEnquiryButton>
 
               <button
                 type="button"

@@ -3,8 +3,8 @@
 import { MessageCircle, PhoneCall } from "lucide-react";
 import { ANALYTICS_EVENTS } from "@/constants";
 import { buildTelLink } from "@/lib/phone";
+import { openEnquiryChoiceModal } from "@/lib/swal";
 import { trackEvent } from "@/lib/utils";
-import { buildGenericWhatsAppLink } from "@/lib/whatsapp";
 
 export function FloatingActions() {
   return (
@@ -23,18 +23,14 @@ export function FloatingActions() {
         <PhoneCall className="h-5 w-5" aria-hidden="true" />
       </a>
 
-      <a
-        href={buildGenericWhatsAppLink("Floating Action Button")}
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        type="button"
         aria-label="Book on WhatsApp"
-        onClick={() =>
-          trackEvent(ANALYTICS_EVENTS.WHATSAPP_CLICK, { source: "floating_button" })
-        }
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition-all duration-200 hover:-translate-y-1 hover:bg-whatsapp-hover hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-whatsapp focus-visible:ring-offset-2 sm:h-14 sm:w-14"
+        onClick={() => void openEnquiryChoiceModal("Floating Action Button")}
+        className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition-all duration-200 hover:-translate-y-1 hover:bg-whatsapp-hover hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-whatsapp focus-visible:ring-offset-2 sm:h-14 sm:w-14"
       >
         <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-      </a>
+      </button>
     </div>
   );
 }

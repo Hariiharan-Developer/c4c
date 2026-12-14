@@ -13,6 +13,8 @@ import { ANALYTICS_EVENTS, TIME_SLOTS } from "@/constants";
 import { useBookingState } from "@/hooks/useBookingState";
 import { formatCurrency } from "@/lib/format";
 import { buildTelLink } from "@/lib/phone";
+import { getEstimatedPrice } from "@/lib/pricing";
+import { confirmBookingModal } from "@/lib/swal";
 import { trackEvent } from "@/lib/utils";
 import { buildBookingWhatsAppMessage, buildWhatsAppLink } from "@/lib/whatsapp";
 import type { BookingFormValues, PlanType, ServiceId, VehicleId } from "@/types";
@@ -48,12 +50,8 @@ const bookingSchema = z
       .trim()
       .regex(/^[0-9+\-\s]{10,15}$/, "Enter a valid 10-digit mobile number."),
     notes: z.string().max(300, "Notes must be under 300 characters.").optional(),
-    waterAvailable: z.boolean().refine((val) => val === true, {
-      message: "Please confirm water availability at your wash location.",
-    }),
-    powerAvailable: z.boolean().refine((val) => val === true, {
-      message: "Please confirm electric power availability at your wash location.",
-    }),
+    waterAvailable: z.boolean(),
+    powerAvailable: z.boolean(),
   })
   .superRefine((data, ctx) => {
     if (data.planType === "one-time") {
@@ -175,7 +173,114 @@ export function BookingForm({ activeTab }: BookingFormProps) {
     ? pricingData.bikeAddon.subscriptionLabel
     : pricingData.bikeAddon.byService[serviceId].label;
 
-  const onSubmitWhatsApp = (data: BookingFormValues) => {
+  const onSubmitWhatsApp = async (data: BookingFormValues) => {
+    const estimate = getEstimatedPrice(
+      data.serviceId,
+      data.vehicleIds,
+      data.vehicleQuantities,
+      data.planType,
+      data.addBikeWash,
+      data.bikeCount
+    );
+    const areaName =
+      areasData.areas.find((a) => a.id === data.areaId)?.name ?? data.areaId;
+    const vehiclesSummary = data.vehicleIds
+      .map((id) => {
+        const name = vehiclesData.find((v) => v.id === id)?.name ?? id;
+        const qty = data.vehicleQuantities[id] ?? 1;
+        return `${name} × ${qty}`;
+      })
+      .join(", ");
+
+    const iconSvg = (path: string, color = "#1E6BFF") =>
+      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">${path}</svg>`;
+
+    const summaryHtml = `
+      <div style="text-align:left;font-size:12.5px;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;background:#FFFFFF;margin-top:6px;box-shadow:0 1px 3px rgba(10,26,51,0.06);">
+        <table style="width:100%;border-collapse:collapse;">
+          <tbody>
+            <tr style="border-bottom:1px solid #F1F5F9;">
+              <td style="padding:8px 12px;color:#64748B;font-weight:600;width:38%;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  ${iconSvg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>')}
+                  Vehicles
+                </span>
+              </td>
+              <td style="padding:8px 12px;color:#172B4D;font-weight:700;">${vehiclesSummary}${
+      data.addBikeWash ? ` + ${data.bikeCount} Bike(s)` : ""
+    }</td>
+            </tr>
+            <tr style="border-bottom:1px solid #F1F5F9;">
+              <td style="padding:8px 12px;color:#64748B;font-weight:600;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  ${iconSvg('<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>')}
+                  Plan
+                </span>
+              </td>
+              <td style="padding:8px 12px;color:#172B4D;font-weight:700;">${
+                data.planType === "one-time"
+                  ? `${data.serviceId.replace("-", " ").toUpperCase()} (One-Time)`
+                  : `${data.planType.toUpperCase()} Subscription`
+              }</td>
+            </tr>
+            <tr style="border-bottom:1px solid #F1F5F9;">
+              <td style="padding:8px 12px;color:#64748B;font-weight:600;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  ${iconSvg('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}
+                  Area
+                </span>
+              </td>
+              <td style="padding:8px 12px;color:#172B4D;font-weight:700;">${areaName}</td>
+            </tr>
+            ${
+              data.planType === "one-time"
+                ? `<tr style="border-bottom:1px solid #F1F5F9;">
+                    <td style="padding:8px 12px;color:#64748B;font-weight:600;">
+                      <span style="display:inline-flex;align-items:center;gap:6px;">
+                        ${iconSvg('<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>')}
+                        Slot
+                      </span>
+                    </td>
+                    <td style="padding:8px 12px;color:#172B4D;font-weight:700;">${data.preferredDate || "-"} · ${data.preferredTime || "-"}</td>
+                  </tr>`
+                : ""
+            }
+            <tr style="border-bottom:1px solid #F1F5F9;">
+              <td style="padding:8px 12px;color:#64748B;font-weight:600;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  ${iconSvg('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')}
+                  Customer
+                </span>
+              </td>
+              <td style="padding:8px 12px;color:#172B4D;font-weight:700;">${data.customerName} (${data.phone})</td>
+            </tr>
+            <tr style="border-bottom:1px solid #F1F5F9;">
+              <td style="padding:8px 12px;color:#64748B;font-weight:600;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  ${iconSvg('<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>')}
+                  Utilities
+                </span>
+              </td>
+              <td style="padding:8px 12px;color:#172B4D;font-weight:600;">
+                <span style="color:${data.waterAvailable ? "#16A34A" : "#64748B"};">Water: ${data.waterAvailable ? "Yes" : "Not confirmed"}</span>
+                &nbsp;·&nbsp;
+                <span style="color:${data.powerAvailable ? "#16A34A" : "#64748B"};">Power: ${data.powerAvailable ? "Yes" : "Not confirmed"}</span>
+              </td>
+            </tr>
+            <tr style="background:#EAF3FF;">
+              <td style="padding:10px 12px;color:#1E6BFF;font-weight:700;">Est. Total</td>
+              <td style="padding:10px 12px;color:#1E6BFF;font-weight:800;font-size:14.5px;">${
+                estimate.displayPrice
+              }</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    const confirmed = await confirmBookingModal(summaryHtml);
+    if (!confirmed) return;
+
     const message = buildBookingWhatsAppMessage(data);
     const url = buildWhatsAppLink(message);
     trackEvent(ANALYTICS_EVENTS.BOOKING_SUBMIT, {
@@ -523,14 +628,14 @@ export function BookingForm({ activeTab }: BookingFormProps) {
         )}
       </div>
 
-      {/* Highlighted required checkboxes for 1. Water and 2. Power */}
+      {/* Optional checkboxes for 1. Water and 2. Power */}
       <div className="rounded-2xl border border-primary/25 bg-light-blue/55 p-3.5 sm:p-4">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-primary">
-            Required at Wash Location
+            Utilities at Wash Location (Optional)
           </span>
           <span className="text-[11px] font-medium text-body">
-            Customer provides tap &amp; electric socket · C4C brings all gear
+            Tap &amp; electric socket if available · C4C brings all gear
           </span>
         </div>
 
@@ -552,11 +657,6 @@ export function BookingForm({ activeTab }: BookingFormProps) {
                 </span>
               </span>
             </label>
-            {errors.waterAvailable && (
-              <p className="mt-1.5 pl-7 text-xs font-semibold text-primary">
-                {errors.waterAvailable.message}
-              </p>
-            )}
           </div>
 
           <div className="rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-primary/40">
@@ -576,11 +676,6 @@ export function BookingForm({ activeTab }: BookingFormProps) {
                 </span>
               </span>
             </label>
-            {errors.powerAvailable && (
-              <p className="mt-1.5 pl-7 text-xs font-semibold text-primary">
-                {errors.powerAvailable.message}
-              </p>
-            )}
           </div>
         </div>
       </div>

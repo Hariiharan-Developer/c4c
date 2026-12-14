@@ -2,8 +2,8 @@ import { MessageCircle, PhoneCall } from "lucide-react";
 import { siteConfig } from "@/assets";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { WhatsAppEnquiryButton } from "@/components/ui/WhatsAppEnquiryButton";
 import { buildTelLink } from "@/lib/phone";
-import { buildGenericWhatsAppLink } from "@/lib/whatsapp";
 
 export function CtaBanner() {
   return (
@@ -25,17 +25,14 @@ export function CtaBanner() {
             </div>
 
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Button
-                href={buildGenericWhatsAppLink("Bottom CTA Banner")}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="whatsapp"
+              <WhatsAppEnquiryButton
+                contextLabel="Bottom CTA Banner"
                 size="lg"
                 className="w-full sm:w-auto"
               >
                 <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Chat on WhatsApp
-              </Button>
+              </WhatsAppEnquiryButton>
               <Button
                 href={buildTelLink()}
                 variant="primary"

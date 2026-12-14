@@ -2,8 +2,8 @@ import { MessageCircle, PhoneCall } from "lucide-react";
 import { heroData } from "@/assets";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { WhatsAppEnquiryButton } from "@/components/ui/WhatsAppEnquiryButton";
 import { buildTelLink } from "@/lib/phone";
-import { buildGenericWhatsAppLink } from "@/lib/whatsapp";
 
 export function Hero() {
   const hasVideo = Boolean(heroData.heroVideo);
@@ -77,17 +77,14 @@ export function Hero() {
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button
-                href={buildGenericWhatsAppLink("Hero CTA")}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="whatsapp"
+              <WhatsAppEnquiryButton
+                contextLabel="Hero CTA"
                 size="lg"
                 className="w-full sm:w-auto"
               >
                 <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {heroData.primaryCtaLabel}
-              </Button>
+              </WhatsAppEnquiryButton>
 
               <Button
                 href={buildTelLink()}
