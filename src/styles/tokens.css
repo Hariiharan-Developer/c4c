@@ -1,0 +1,17 @@
+:root {
+  --c4c-primary: #1e6bff;
+  --c4c-primary-hover: #3b82f6;
+  --c4c-secondary: #3b82f6;
+  --c4c-navy: #0a1a33;
+  --c4c-navy-soft: #11284d;
+  --c4c-background: #f4f8ff;
+  --c4c-card: #ffffff;
+  --c4c-light-blue: #eaf3ff;
+  --c4c-heading: #172b4d;
+  --c4c-body: #475569;
+  --c4c-muted: #64748b;
+  --c4c-border: #d6e4ff;
+  --c4c-whatsapp: #16a34a;
+  --c4c-whatsapp-hover: #15803d;
+  --c4c-star: #f59e0b;
+}
